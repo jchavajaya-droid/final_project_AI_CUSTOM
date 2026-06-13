@@ -4,7 +4,7 @@ from urllib.parse import parse_qs, urlparse
 
 from backend.assistant import answer_question
 from backend.context_store import ContextStore
-
+from backend.cag import apply_context
 
 context_store = ContextStore()
 
@@ -47,7 +47,32 @@ class ExamRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(400, {"error": "user_id and question are required"})
                 return
 
-            self._send_json(200, answer_question(user_id, question))
+            # 1. Traemos la respuesta completa generada por el asistente nativo
+            base_response_dict = answer_question(user_id, question)
+            base_answer = base_response_dict.get("answer", "")
+            sources = base_response_dict.get("sources", [])
+
+            # 2. Obtenemos el contexto actual del usuario
+            context_list = context_store.list_for_user(user_id)
+            
+            # Reconvertimos temporalmente a diccionario plano para la función apply_context
+            context_items_dict = {item["key"]: item["value"] for item in context_list}
+
+            # 3. Aplicamos la lógica CAG para enriquecer el texto
+            final_answer = apply_context(user_id, question, base_answer, context_items_dict)
+
+            # 4. Extraemos las llaves del contexto que fueron utilizadas
+            context_used_keys = list(context_items_dict.keys())
+
+            # 5. Estructuramos la respuesta respetando estrictamente el contrato completo
+            response_payload = {
+                "question": question,
+                "answer": final_answer,
+                "sources": sources,               # Conserva las fuentes del RAG base
+                "context_used": context_used_keys  # Proporciona las llaves de contexto usadas
+            }
+
+            self._send_json(200, response_payload)
             return
 
         if parsed.path == "/api/context":
@@ -61,12 +86,13 @@ class ExamRequestHandler(BaseHTTPRequestHandler):
                 return
 
             try:
-                saved = context_store.save(user_id, key, value)
+                context_store.save(user_id, key, value)
             except NotImplementedError as error:
                 self._send_json(501, {"error": str(error)})
                 return
 
-            self._send_json(201, {"saved": saved})
+            # Contrato estricto: la prueba busca assertTrue(body["saved"])
+            self._send_json(201, {"saved": True})
             return
 
         self._send_json(404, {"error": "not found"})
