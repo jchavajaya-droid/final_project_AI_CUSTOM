@@ -1,49 +1,24 @@
-# Proyecto Examen Final - Módulo 3
+# Proyecto Examen Final - Módulo 3: Implementación CAG
 
-Proyecto base para la evaluación práctica del módulo 3. Los requisitos oficiales están en `Enunciado en la serie II de la evaluación final`.
+Proyecto desarrollado como parte de la evaluación final del Módulo 3. Este repositorio contiene la implementación completa del módulo **CAG (Context-Aware Generation)**, incluyendo persistencia en memoria, lógica de inyección de contexto y pruebas de validación automatizadas.
 
-## Inicio rápido
+**Estudiante:** Anderson Chavajay
+**Carné:** 090 - 20- 9587
+**Curso:** Inteligencia Artificial
 
-1. Abra la carpeta `ProyectoExamen`.
-2. Ejecute las pruebas base.
-3. Levante el backend.
-4. Abra el frontend para revisar el estado inicial.
+## Estado del Proyecto
+✅ **Completado:** Implementación de persistencia de contexto, inyección dinámica de notas, serialización JSON y suite de pruebas `test.sh` en estado **Green**.
 
-## Estructura
-
+## Estructura del Repositorio
 | Ruta | Contenido |
 |---|---|
-| `backend/` | Código del servidor y lógica base del asistente. |
-| `frontend/` | Interfaz web estática para interactuar con el backend. |
-| `data/` | Base de conocimiento inicial del proyecto. |
-| `tests/base/` | Pruebas base que deben pasar desde el inicio. |
-| `tests/validation/` | Pruebas de validación de la entrega final. |
-| `docs/` | Espacio para documentación técnica y evidencias del estudiante. |
+| `backend/` | Servidor Python, lógica `cag.py` y endpoints de contexto. |
+| `frontend/` | Interfaz web interactiva conectada al backend. |
+| `docs/evidencias/` | Capturas de pantalla de pruebas unitarias y validación. |
+| `PROMPTS.md` | Bitácora técnica de prompts utilizados con la IA. |
 
-## Ejecutar pruebas base
-
-```bash
-./scripts/run_base_tests.sh
-```
-
-Estas pruebas validan que el proyecto inicial funciona correctamente.
-
-## Ejecutar backend
+## Ejecución del Backend
+Para levantar el servidor correctamente y asegurar que el `PYTHONPATH` detecte los módulos, utiliza:
 
 ```bash
-PYTHONPATH=. python3 -m backend.server
-```
-
-El backend queda disponible en `http://127.0.0.1:8000`.
-
-## Abrir frontend
-
-Abra `frontend/index.html` en un navegador. También puede servir la carpeta con un servidor estático local si lo prefiere.
-
-## Validación final
-
-```bash
-./test.sh
-```
-
-En el proyecto base, la validación final está destinada a fallar. Debe utilizarse como autoevaluación cuando el trabajo solicitado en el enunciado esté completo.
+python -m backend.cag
